@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DieShape" format=3]
+
+[ext_resource type="Script" path="res://scenes/die/die_shape.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dice_plain/d12/d12.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/dice_plain/d12/d12_color.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/dice_plain/d12/d12_normal.webp" id="4"]
+[ext_resource type="Texture2D" path="res://assets/dice_plain/d12/d12_mask.webp" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "D12"
+model = ExtResource("2")
+color_map = ExtResource("3")
+normal_map = ExtResource("4")
+mask_map = ExtResource("5")
+values = PackedInt32Array(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
+read_directions = PackedVector3Array(0, -1, 0, -0.8506508, 0.4472136, -0.2763932, 0.8506508, 0.4472136, -0.2763932, 0.5257311, 0.4472136, 0.7236068, -0.5257311, 0.4472136, 0.7236068, 0, 0.4472136, -0.8944272, 0, -0.4472136, 0.8944272, 0.5257311, -0.4472136, -0.7236068, -0.5257311, -0.4472136, -0.7236068, -0.8506508, -0.4472136, 0.2763932, 0.8506508, -0.4472136, 0.2763932, 0, 1, 0)
+view_values = PackedInt32Array(2, 5, 12, 9, 6, 10, 7, 1, 3, 4, 8, 11)
+view_normals = PackedVector3Array(-0.8506508, 0.4472136, -0.2763932, -0.5257311, 0.4472136, 0.7236068, 0, 1, 0, -0.5257311, -0.4472136, -0.7236068, 0, 0.4472136, -0.8944272, -0.8506508, -0.4472136, 0.2763932, 0, -0.4472136, 0.8944272, 0, -1, 0, 0.8506508, 0.4472136, -0.2763932, 0.5257311, 0.4472136, 0.7236068, 0.5257311, -0.4472136, -0.7236068, 0.8506508, -0.4472136, 0.2763932)
+view_ups = PackedVector3Array(0.5257311, 0.7236068, -0.4472136, -0.2628656, 0.7236068, -0.6381966, 0.5877853, 0, -0.809017, -0.2628656, 0.8944272, -0.3618034, 0.5877853, 0.7236068, 0.3618034, -0.4253254, 0.8944272, 0.1381966, 0, 0.8944272, 0.4472136, 0, 0, -1, -0.5257311, 0.7236068, -0.4472136, 0.2628656, 0.7236068, -0.6381966, 0.2628656, 0.8944272, -0.3618034, 0.4253254, 0.8944272, 0.1381966)
+turn_symmetry = 5
+radius = 0.8000
+face_distance = 0.6357
+show_turn = Vector2(0, 0)
+show_move = Vector3(0, 0.05, 0.3)

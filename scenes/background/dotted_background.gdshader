@@ -50,7 +50,8 @@ float star_coverage(
 	float radius,
 	float inner_ratio,
 	float points,
-	float rotation
+	float rotation,
+	float pixel
 ) {
 	// Rotate individual star.
 	float c = cos(rotation);
@@ -94,8 +95,9 @@ float star_coverage(
 		- edge.y * (q.x - outer.x)
 	) / length(edge);
 
-	// Smooth pixel edges.
-	float aa = max(fwidth(d), 0.0001);
+	// Smooth pixel edges. The pixel size comes from outside: fwidth(d) jumps where the
+	// grid repeats and drew faint dashes between the stars.
+	float aa = pixel;
 
 	return 1.0 - smoothstep(-aa, aa, d);
 }
@@ -105,7 +107,7 @@ float star_coverage(
 // Six different magical star variants.
 // --------------------------------------------------
 
-float magical_star(vec2 local, vec2 cell_id) {
+float magical_star(vec2 local, vec2 cell_id, float pixel) {
 	// Each cell chooses one of six shapes.
 	int variant = int(floor(
 		hash21(cell_id + vec2(21.1, 9.2)) * 6.0
@@ -173,7 +175,8 @@ float magical_star(vec2 local, vec2 cell_id) {
 		radius,
 		inner_ratio,
 		points,
-		rotation
+		rotation,
+		pixel
 	);
 }
 
@@ -230,7 +233,8 @@ void fragment() {
 	// Render a randomized magical star.
 	float star_mask = magical_star(
 		local,
-		cell_id
+		cell_id,
+		max(fwidth(p.x), 0.0001)
 	);
 
 	vec3 color = mix(

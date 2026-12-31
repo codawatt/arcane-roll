@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cdr1f8t672pga" path="res://tests/motion_debug.gd" id="1_rnq0q"]
 [ext_resource type="Environment" uid="uid://c2c5tyskqvvbi" path="res://scenes/main/main_environment.tres" id="2_ygvpg"]
-[ext_resource type="PackedScene" uid="uid://bnj2t2pygcpdi" path="res://scenes/die/d6.tscn" id="3_85uqn"]
+[ext_resource type="Script" path="res://scenes/die/dice_tray.gd" id="tray"]
 [ext_resource type="Script" uid="uid://b4bvqjlbfgnp1" path="res://scenes/roll/motion_input.gd" id="3_f77ua"]
 [ext_resource type="Script" uid="uid://ivjkcjhrc74g" path="res://tests/sensor_graph.gd" id="5_ydl1l"]
 
@@ -26,10 +26,9 @@ fov = 30.0
 [node name="KeyLight" type="DirectionalLight3D" parent="." unique_id=1184735647]
 transform = Transform3D(0.9396926, -0.116977766, 0.3213938, 0, 0.9396926, 0.34202012, -0.34202012, -0.3213938, 0.8830222, 0, 0, 0)
 
-[node name="FaceReader" type="Marker3D" parent="." unique_id=1261278895]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
-
-[node name="D6" parent="." unique_id=1854806385 instance=ExtResource("3_85uqn")]
+[node name="DiceTray" type="Node3D" parent="." node_paths=PackedStringArray("camera")]
+script = ExtResource("tray")
+camera = NodePath("../CameraRig/Camera3D")
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=824468763]
 

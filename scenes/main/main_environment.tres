@@ -2,6 +2,6 @@
 
 [resource]
 background_mode = 3
-ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.8, 0.76, 1, 1)
 ambient_light_energy = 0.4
-glow_intensity = 4.05

@@ -1,11 +1,15 @@
-   # Third-party notices
+# Third-party notices
 
-   Arcane Roll's source code is licensed under the terms in LICENSE.
-   The following third-party assets keep their own terms:
+Made for Arcane Roll, without any font, model or texture from elsewhere: the code, the icons in `assets/icons`, both sets of dice with their numerals and runes, and the app icon, which is a picture of the carved D20. What you may do with them is in `LICENSE`.
 
-   | Asset | Author / source | Terms |
-   |---|---|---|
-   | "Dice 3D Model Low Poly" (D6 model) | Etienne Pouvreau, https://smolware.itch.io/dice-3d-model-low-poly | Free to use for any kind of project |
-   | Casino Audio, Interface Sounds (sound effects) | Kenney, https://kenney.nl | CC0 1.0 Universal |
-   | Dungeon Crawler CB (font) | sadboy, https://www.dafont.com/dungeon-crawler-cb.font | 100% free (per dafont.com) |
-   | Godot Engine | Godot Engine contributors, https://godotengine.org | MIT; bundled third-party notices are shown in the app under Credits |
+These third-party parts keep their own terms:
+
+| Asset | Author / source | Terms |
+|---|---|---|
+| Casino Audio, Interface Sounds (sound effects) | Kenney, https://kenney.nl | CC0 1.0 Universal |
+| Dungeon Crawler CB (font) | sadboy, https://www.dafont.com/dungeon-crawler-cb.font | SIL Open Font License 1.1, text in `assets/fonts/OFL.txt` and in the app under Credits |
+| Godot Engine | Godot Engine contributors, https://godotengine.org | MIT; bundled third-party notices are shown in the app under Credits |
+
+## Still open
+
+- **Font:** the license is named inside the font file itself. dafont.com only says "100% free", and the file names no copyright holder. The license allows use in free and paid apps; only selling the font by itself is not allowed.

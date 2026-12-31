@@ -8,6 +8,9 @@
 *.blend1
 *.blend2
 
+# The carved dice of the published app stay private. Without them the app uses assets/dice_plain.
+/assets/dice/
+
 # Build output
 /builds/
 *.apk

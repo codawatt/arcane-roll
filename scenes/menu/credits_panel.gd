@@ -8,14 +8,13 @@ extends BottomSheet
 const CREDITS := [
 	["Design & development", "Roșca Dragoș-Florin\ngithub.com/codawatt/arcane-roll"],
 	[
-		"3D die model",
-		'"Dice 3D Model Low Poly" by Etienne Pouvreau\nsmolware.itch.io - free to use for any kind of project'
-	],
-	[
 		"Sound effects",
 		"Casino Audio and Interface Sounds by Kenney\nkenney.nl - CC0 1.0 Universal (public domain)"
 	],
-	["Font", "Dungeon Crawler CB by sadboy\ndafont.com - 100% free"],
+	[
+		"Font",
+		"Dungeon Crawler CB by sadboy\nSIL Open Font License 1.1 - text in the licenses below"
+	],
 	["Engine", "Made with Godot Engine\ngodotengine.org"],
 ]
 
@@ -32,12 +31,15 @@ func _ready() -> void:
 	for entry: Array in CREDITS:
 		_add_section(entry[0], entry[1])
 	# Required by Godot's MIT license: the engine's own license text.
-	_add_section("Godot Engine license", Engine.get_license_text())
+	_add_section("Godot Engine license", _unwrap(Engine.get_license_text()))
 
 	_licenses_button = Button.new()
+	_licenses_button.add_theme_font_size_override("font_size", 44)
+	_licenses_button.custom_minimum_size.y = 120.0
+	_licenses_button.mouse_filter = Control.MOUSE_FILTER_PASS  # Drags on it still scroll.
 	_licenses_button.pressed.connect(_toggle_licenses)
 	_body.add_child(_licenses_button)
-	_license_text = _make_text(22)
+	_license_text = _make_text(26)
 	_license_text.visible = false
 	_body.add_child(_license_text)
 	_update_licenses_button()
@@ -51,17 +53,25 @@ func _on_opening() -> void:
 
 
 func _add_section(heading: String, body: String) -> void:
-	var title := _make_text(36)
+	var title := Label.new()
 	title.text = heading
+	title.add_theme_font_size_override("font_size", 46)
+	title.add_theme_color_override("font_color", UiStyle.accent())
 	_body.add_child(title)
-	var text := _make_text(28)
+	var text := _make_text(34)
 	text.text = body
-	text.modulate.a = 0.8
 	_body.add_child(text)
+	var gap := Control.new()
+	gap.custom_minimum_size.y = 16.0
+	_body.add_child(gap)
 
 
+## Longer text uses the engine's plain font: the title font is hard to read when small
+## and has no accented letters.
 func _make_text(font_size: int) -> RichTextLabel:
 	var label := RichTextLabel.new()
+	label.add_theme_font_override("normal_font", ThemeDB.fallback_font)
+	label.add_theme_color_override("default_color", Color(0.87, 0.85, 0.93))
 	label.bbcode_enabled = false
 	label.fit_content = true
 	label.scroll_active = false
@@ -70,6 +80,20 @@ func _make_text(font_size: int) -> RichTextLabel:
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Let drags reach the ScrollContainer.
 	label.add_theme_font_size_override("normal_font_size", font_size)
 	return label
+
+
+## The license comes with fixed line ends for a wide terminal. Joins the lines of each
+## paragraph, so they wrap to the screen. Only line ends change, no words.
+static func _unwrap(text: String) -> String:
+	var result := ""
+	for line: String in text.strip_edges().split("\n"):
+		var paragraph_ended := (
+			result.is_empty() or line.is_empty() or result[-1] in ["\n", ".", ":"]
+		)
+		if not result.is_empty():
+			result += "\n" if paragraph_ended else " "
+		result += line
+	return result
 
 
 func _toggle_licenses() -> void:

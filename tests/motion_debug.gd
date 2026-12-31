@@ -1,5 +1,5 @@
 extends Node3D
-## Chunk 8 on-device check of motion input: live filtered values, a scrolling graph
+## On-device check of motion input: live filtered values, a scrolling graph
 ## and every detected shake. "Follow gyro" spins the die with the phone's rotation
 ## so the device-to-world mapping and its sign can be judged by eye.
 
@@ -11,7 +11,7 @@ var _shake_this_frame := false
 var _max_linear := 0.0
 var _twist_count := 0
 @onready var _motion: MotionInput = $MotionInput
-@onready var _die: Die = $D6
+@onready var _tray: DiceTray = $DiceTray
 @onready var _camera: Camera3D = $CameraRig/Camera3D
 @onready var _info_label: Label = $HUD/InfoLabel
 @onready var _graph: SensorGraph = $HUD/Graph
@@ -21,6 +21,7 @@ var _twist_count := 0
 
 
 func _ready() -> void:
+	_tray.set_kind(Settings.dice_kind)
 	_motion.shake_detected.connect(_on_shake_detected)
 	_motion.twist_detected.connect(_on_twist_detected)
 	_follow_button.pressed.connect(_on_follow_pressed)
@@ -43,9 +44,10 @@ func _process(delta: float) -> void:
 		)
 		var speed := world_spin.length()
 		if speed > 0.01:
-			_die.global_basis = (
-				(Basis(world_spin / speed, speed * delta) * _die.global_basis).orthonormalized()
-			)
+			for die: Die in _tray.dice:
+				die.global_basis = (
+					(Basis(world_spin / speed, speed * delta) * die.global_basis).orthonormalized()
+				)
 
 	_info_label.text = _build_report(linear)
 
@@ -113,7 +115,8 @@ func _on_flip_pressed() -> void:
 
 
 func _on_reset_pressed() -> void:
-	_die.global_basis = Basis.IDENTITY
+	for die: Die in _tray.dice:
+		die.global_basis = Basis.IDENTITY
 	_max_linear = 0.0
 	_shake_count = 0
 	_last_shake = "none yet"

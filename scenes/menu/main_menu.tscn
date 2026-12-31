@@ -3,6 +3,11 @@
 [ext_resource type="Script" uid="uid://ck8ksnoxi0hex" path="res://scenes/menu/main_menu.gd" id="1_nl8w3"]
 [ext_resource type="PackedScene" uid="uid://bsooy4siepivp" path="res://scenes/menu/customize_panel.tscn" id="2_3rkf3"]
 [ext_resource type="PackedScene" uid="uid://clfsplpb6p4pq" path="res://scenes/menu/credits_panel.tscn" id="3_247la"]
+[ext_resource type="Texture2D" path="res://assets/icons/dice.svg" id="i_dice"]
+[ext_resource type="Texture2D" path="res://assets/icons/sliders.svg" id="i_sliders"]
+[ext_resource type="Texture2D" path="res://assets/icons/info.svg" id="i_info"]
+[ext_resource type="Script" path="res://ui/icon_button.gd" id="s_button"]
+[ext_resource type="Script" path="res://scenes/menu/dice_picker.gd" id="s_picker"]
 
 [node name="MainMenu" type="Control" unique_id=632862155]
 layout_mode = 3
@@ -20,9 +25,9 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 64
-theme_override_constants/margin_top = 96
-theme_override_constants/margin_right = 64
+theme_override_constants/margin_left = 140
+theme_override_constants/margin_top = 110
+theme_override_constants/margin_right = 140
 theme_override_constants/margin_bottom = 48
 
 [node name="Layout" type="VBoxContainer" parent="Margin" unique_id=1674366895]
@@ -32,7 +37,7 @@ theme_override_constants/separation = 28
 [node name="TitleLabel" type="Label" parent="Margin/Layout" unique_id=946286340]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 128
+theme_override_font_sizes/font_size = 124
 text = "ARCANE ROLL"
 horizontal_alignment = 1
 
@@ -42,10 +47,14 @@ size_flags_vertical = 3
 
 [node name="StartButton" type="Button" parent="Margin/Layout" unique_id=723543725]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 150)
+custom_minimum_size = Vector2(0, 160)
 layout_mode = 2
-theme_override_font_sizes/font_size = 74
-text = "Start"
+theme_type_variation = &"PrimaryButton"
+theme_override_font_sizes/font_size = 78
+script = ExtResource("s_button")
+caption = "Start"
+symbol = ExtResource("i_dice")
+symbol_size = 80.0
 
 [node name="SecondaryRow" type="HBoxContainer" parent="Margin/Layout" unique_id=455704572]
 layout_mode = 2
@@ -56,21 +65,29 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "Customize"
+theme_override_font_sizes/font_size = 46
+script = ExtResource("s_button")
+caption = "Customize"
+symbol = ExtResource("i_sliders")
+symbol_size = 48.0
 
 [node name="CreditsButton" type="Button" parent="Margin/Layout/SecondaryRow" unique_id=49638701]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 120)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "cREDITS"
+theme_override_font_sizes/font_size = 46
+script = ExtResource("s_button")
+caption = "Credits"
+symbol = ExtResource("i_info")
+symbol_size = 48.0
 
 [node name="VersionLabel" type="Label" parent="Margin/Layout" unique_id=1424913809]
 unique_name_in_owner = true
 modulate = Color(1, 1, 1, 0.5019608)
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-horizontal_alignment = 2
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CenterOverlay" type="Control" parent="." unique_id=860550106]
@@ -82,57 +99,21 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="PrevButton" type="Button" parent="CenterOverlay" unique_id=1765440700]
+[node name="DicePicker" type="Control" parent="CenterOverlay"]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 150.0
-offset_top = -99.0
-offset_right = 185.0
-offset_bottom = 99.0
-grow_vertical = 2
-theme_override_font_sizes/font_size = 150
-text = "<"
-
-[node name="NextButton" type="Button" parent="CenterOverlay" unique_id=1088595005]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -250.0
-offset_top = -99.0
-offset_right = -129.0
-offset_bottom = 99.0
-grow_horizontal = 0
-grow_vertical = 2
-theme_override_font_sizes/font_size = 150
-text = ">
-"
-
-[node name="DieNameLabel" type="Label" parent="CenterOverlay" unique_id=1083827788]
-unique_name_in_owner = true
-modulate = Color(1, 1, 1, 0.7058824)
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 278.0
-offset_right = 200.0
-offset_bottom = 348.0
+offset_left = -424.0
+offset_top = 318.0
+offset_right = 424.0
+offset_bottom = 488.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 70
-text = "D6"
-horizontal_alignment = 1
-vertical_alignment = 1
+script = ExtResource("s_picker")
 
 [node name="CustomizePanel" parent="." unique_id=1569743071 instance=ExtResource("2_3rkf3")]
 unique_name_in_owner = true

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DieShape" format=3]
+
+[ext_resource type="Script" path="res://scenes/die/die_shape.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/dice_plain/d100_ones/d100_ones.glb" id="2"]
+[ext_resource type="Texture2D" path="res://assets/dice_plain/d100_ones/d100_ones_color.webp" id="3"]
+[ext_resource type="Texture2D" path="res://assets/dice_plain/d100_ones/d100_ones_normal.webp" id="4"]
+[ext_resource type="Texture2D" path="res://assets/dice_plain/d100_ones/d100_ones_mask.webp" id="5"]
+
+[resource]
+script = ExtResource("1")
+title = "D100"
+model = ExtResource("2")
+color_map = ExtResource("3")
+normal_map = ExtResource("4")
+mask_map = ExtResource("5")
+values = PackedInt32Array(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+read_directions = PackedVector3Array(0, -1, 0, 0.9909827, 0.02833067, -0.1309602, -0.7247454, -0.02833067, -0.6884341, 0.1122844, 0.6288553, 0.7693719, -0.5430655, -0.6288553, 0.5564359, 0.5430655, 0.6288553, -0.5564359, -0.1122844, -0.6288553, -0.7693719, 0.7247454, 0.02833067, 0.6884341, -0.9909827, -0.02833067, 0.1309602, 0, 1, 0)
+view_values = PackedInt32Array(3, 8, 9, 2, 5, 6, 1, 0, 7, 4)
+view_normals = PackedVector3Array(0.1122844, 0.6288553, 0.7693719, -0.9909827, -0.02833067, 0.1309602, 0, 1, 0, -0.7247454, -0.02833067, -0.6884341, 0.5430655, 0.6288553, -0.5564359, -0.1122844, -0.6288553, -0.7693719, 0.9909827, 0.02833067, -0.1309602, 0, -1, 0, 0.7247454, 0.02833067, 0.6884341, -0.5430655, -0.6288553, 0.5564359)
+view_ups = PackedVector3Array(0.8468216, 0.3445378, -0.4051997, -0.03111599, -0.9020117, -0.4305888, 0.9510565, 0, 0.309017, -0.2782671, -0.9020117, 0.3300642, 0.4469227, 0.3445378, 0.8255627, -0.8468216, -0.3445378, 0.4051997, 0.03111599, 0.9020117, 0.4305888, -0.9510565, 0, -0.309017, 0.2782671, 0.9020117, -0.3300642, -0.4469227, -0.3445378, -0.8255627)
+turn_symmetry = 0
+radius = 0.7841
+face_distance = 0.5171
+show_turn = Vector2(0, 0)
+show_move = Vector3(0, 0, 0.7)

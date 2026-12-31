@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://clfsplpb6p4pq"]
 
 [ext_resource type="Script" uid="uid://bw41ah3jblx26" path="res://scenes/menu/credits_panel.gd" id="1_f8kvv"]
+[ext_resource type="Texture2D" path="res://assets/icons/close.svg" id="i_close"]
 
 [node name="CreditsPanel" type="Control" unique_id=1836506994]
 layout_mode = 3
@@ -19,7 +20,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 1)
+color = Color(0, 0, 0, 0.6)
 
 [node name="Sheet" type="PanelContainer" parent="." unique_id=598750557]
 layout_mode = 0
@@ -43,14 +44,18 @@ layout_mode = 2
 [node name="TitleLabel" type="Label" parent="Sheet/Margin/Layout/Header" unique_id=459342413]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 76
 text = "Credits"
 
 [node name="DoneButton" type="Button" parent="Sheet/Margin/Layout/Header" unique_id=1981852015]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 100)
+custom_minimum_size = Vector2(104, 104)
 layout_mode = 2
-text = "Done"
+theme_type_variation = &"RoundButton"
+theme_override_constants/icon_max_width = 60
+tooltip_text = "Close"
+icon = ExtResource("i_close")
+icon_alignment = 1
 
 [node name="Scroll" type="ScrollContainer" parent="Sheet/Margin/Layout" unique_id=673668343]
 unique_name_in_owner = true

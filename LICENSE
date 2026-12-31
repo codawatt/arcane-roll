@@ -1,0 +1,67 @@
+Arcane Roll Source License, version 1.0 (2026-12-31)
+
+Copyright (c) 2026 Roșca Dragoș-Florin. All rights reserved.
+
+You can read this source code, build it and change it for yourself. You cannot
+pass it on or sell it. This is not an open source license.
+
+
+1. What this license covers
+
+Everything in this repository except the parts made by others. Those are listed
+in THIRD_PARTY_NOTICES.md and keep their own licenses. Nothing here limits the
+rights that those licenses give you.
+
+The carved dice of the published app are not in this repository and not covered.
+
+
+2. What you may do, free of charge
+
+  a. Download, read and keep copies of the source code.
+  b. Build the app and run it for your own personal use. Install and use the
+     apps that the copyright holder offers for download in this repository.
+  c. Change the source code for your own personal use, or to propose a
+     contribution to Arcane Roll.
+  d. Fork the repository on GitHub, as GitHub's terms allow, for the purposes
+     above.
+
+
+3. What you may not do without written permission of the copyright holder
+
+  a. Give, publish, sell, rent or license to others the source code, an app
+     built from it or an app downloaded here, changed or unchanged, free or
+     paid. This includes app stores.
+  b. Use the source code or the artwork, or parts of them, in another product.
+  c. Use the name Arcane Roll, the app icon or the pictures of the app as your
+     own.
+  d. Remove or change copyright and license notices.
+
+
+4. Contributions
+
+If you send a contribution, you confirm that you made it and may give it. You
+keep your copyright. You give the copyright holder of Arcane Roll the permanent,
+worldwide, free and non-exclusive right to use, change, publish, sell and
+license it as part of Arcane Roll, also under other terms.
+
+
+5. End of the rights
+
+Your rights under this license end if you break its terms. You must then delete
+your copies.
+
+
+6. Earlier versions
+
+Versions that were published in this repository under the MIT License stay
+available under the MIT License. This license applies to every version that
+contains this text.
+
+
+7. No warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. AS FAR AS THE LAW ALLOWS, THE
+COPYRIGHT HOLDER IS NOT LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING
+FROM THE SOFTWARE OR ITS USE.

@@ -1,5 +1,5 @@
 extends Node
-## User preferences: colors (GDD §3), SFX mute (GDD §6) and motion gestures (Chunk 9b).
+## User preferences: colors (GDD §3), SFX mute (GDD §6), motion gestures and the chosen dice.
 ## Changes apply immediately through `changed` and are saved locally: debounced while
 ## values are changing, and flushed when the app is paused or closed.
 
@@ -48,6 +48,14 @@ var motion_gestures := true:
 		motion_gestures = value
 		_value_changed()
 
+## One of DiceKind.ALL.
+var dice_kind := DiceKind.DEFAULT:
+	set(value):
+		if dice_kind == value or value not in DiceKind.ALL:
+			return
+		dice_kind = value
+		_value_changed()
+
 var _loading := false
 var _save_timer: Timer
 
@@ -92,6 +100,7 @@ func save() -> void:
 	config.set_value("colors", "triangles", triangle_color)
 	config.set_value("audio", "sfx_muted", sfx_muted)
 	config.set_value("input", "motion_gestures", motion_gestures)
+	config.set_value("dice", "kind", dice_kind)
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("Settings: could not save %s (%s)" % [SAVE_PATH, error_string(error)])
@@ -113,6 +122,7 @@ func load_settings() -> void:
 	triangle_color = _read(config, "colors", "triangles", DEFAULT_TRIANGLES)
 	sfx_muted = _read(config, "audio", "sfx_muted", false)
 	motion_gestures = _read(config, "input", "motion_gestures", true)
+	dice_kind = _read(config, "dice", "kind", DiceKind.DEFAULT)
 	_loading = false
 	changed.emit()
 

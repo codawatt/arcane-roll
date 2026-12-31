@@ -3,7 +3,7 @@
 **Project:** Arcane Roll
 **Repository:** `codawatt/arcane-roll`
 **Platform:** Debian 13 (Trixie), KDE Plasma 6, Wayland
-**Status:** Partially resolved — manual release signing works, automatic Godot signing fails
+**Status:** Solved with `release.sh`, see section 14
 **Priority:** High — blocks normal Android release exports
 
 ## 1. Problem Summary
@@ -341,3 +341,22 @@ Do not regenerate the release keystore, change the package identifier, or modify
 **Current workaround:** Export the unsigned release APK from Godot and sign it manually using Android SDK `apksigner`.
 
 **Resolution criteria:** Godot automatically produces a valid, signed, installable release APK with **Export With Debug disabled**, without any manual signing step.
+
+## 14. Cause and solution (2026-12-31)
+
+Godot starts `apksigner` through a shell and hands it the keystore password only. Two things break that, both with exactly this warning (`apksigner returned with error #2`) and an unsigned APK, in Godot 4.7.2 and 4.8. Tried with throwaway keys:
+
+| Keystore | From Godot | With `release.sh` |
+| --- | --- | --- |
+| Plain password, the same for keystore and key | Signed | Signed |
+| Password with a double quote `"` | Error #2: the shell cannot read the command | Signed |
+| Key with another password than the keystore (old JKS format) | Error #2: `apksigner` asks for it, nobody answers | Signed, asks for both |
+| Password with `$`, `` ` `` or `\` | `Username and/or Password is invalid` | Not tried; it never goes through a shell |
+| Password with space, `!`, `#`, `&` or `;` | Signed | Not tried |
+| Wrong password | `Username and/or Password is invalid` | Stops, publishes nothing |
+
+Which of the two it is for the real key is not known: neither the keystore nor its password was opened. It does not matter for the solution.
+
+**Solution:** `./release.sh` exports without signing and lets `apksigner` ask for the password itself. No password is saved, nothing about the key changes. The script remembers the certificate of the first APK and stops if a later one has another.
+
+**Since 2026-12-31 the app is signed with a new key.** APKs from October (certificate SHA-256 `a0b3384237136b41...`) cannot be updated and have to be uninstalled first.

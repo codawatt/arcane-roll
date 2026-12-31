@@ -1,16 +1,18 @@
 class_name RollResolver
 extends RefCounted
 ## Decides each roll, independently of input and animation (GDD §4 "Rolling Fairness"):
-##   1. roll_result()    - a uniformly random face value.
-##   2. rest_basis_for() - a resting orientation that shows that face to the reader.
-##   3. verify()         - confirms the die actually shows the result.
+##   1. roll_result() - a uniformly random number from 1 to the sides of the kind of dice.
+##   2. rest_poses()  - for each die a lying pose that has its part of the number on top.
+##   3. verify()      - confirms that the dice actually show the result.
 ## Motion input never reaches this class, so it cannot influence results.
 
-## Cosmetic turn around the vertical axis so rests don't look identical.
-## Kept small so the corner-facing camera view is preserved.
-const MAX_REST_YAW_DEG := 8.0
-## The read face must point within ~25 degrees of the reader to count as settled.
-const MIN_VERIFIED_ALIGNMENT := 0.9
+## The number lands turned away from the player's view by an angle between these, to either
+## side. Rests then don't look identical, two sides stay in view and the way to upright is short.
+const MIN_REST_YAW_DEG := 15.0
+const MAX_REST_YAW_DEG := 50.0
+## A value must point within ~8 degrees of straight up to count as settled. The faces of a
+## D20 are 42 degrees apart.
+const MIN_VERIFIED_ALIGNMENT := 0.99
 
 var _result_rng := RandomNumberGenerator.new()  # Results only.
 var _pose_rng := RandomNumberGenerator.new()  # Cosmetic choices only; never affects results.
@@ -26,27 +28,31 @@ func _init(seed_value: int = -1) -> void:
 		_pose_rng.randomize()
 
 
-## Uniform over 1..N, where N is the die's face count.
-## randi_range uses unbiased bounded generation, so every face has exactly 1/N probability.
-func roll_result() -> int:
-	return _result_rng.randi_range(1, Die.FACE_NORMALS.size())
+## Uniform over 1..sides. randi_range uses unbiased bounded generation, so every result has
+## exactly the same probability. A D100 is one draw from 1 to 100; its two dice only show it.
+func roll_result(kind: String) -> int:
+	return _result_rng.randi_range(1, DiceKind.sides(kind))
 
 
-## Resting orientation showing `face` toward `read_direction`, flat on a face.
-## A random quarter turn picks which neighboring face ends up on top; a small
-## yaw adds variety. read_direction must be horizontal (FaceReader at the die's
-## height), otherwise quarter turns would not leave the die resting flat.
-func rest_basis_for(face: int, read_direction: Vector3) -> Basis:
-	var quarter_turn := _pose_rng.randi_range(0, 3) * (PI / 2.0)
-	var facing := Die.basis_with_face_toward(face, read_direction, quarter_turn)
-	var yaw := deg_to_rad(_pose_rng.randf_range(-MAX_REST_YAW_DEG, MAX_REST_YAW_DEG))
-	return Basis(Vector3.UP, yaw) * facing
+## One lying pose per die, together showing `result` on top.
+## away: the horizontal direction in which the player looks.
+func rest_poses(tray: DiceTray, result: int) -> Array[Basis]:
+	var values := DiceKind.values_for(tray.kind, result)
+	var poses: Array[Basis] = []
+	for i: int in tray.dice.size():
+		poses.append(rest_pose(tray.dice[i].shape, values[i], tray.away()))
+	return poses
 
 
-## True if the die shows `expected` toward the reader and sits squarely enough to read.
-static func verify(die: Die, read_direction: Vector3, expected: int) -> bool:
-	var detected := die.get_face_toward(read_direction)
-	return (
-		detected == expected
-		and die.get_face_alignment(detected, read_direction) >= MIN_VERIFIED_ALIGNMENT
-	)
+func rest_pose(shape: DieShape, value: int, away: Vector3) -> Basis:
+	var yaw := deg_to_rad(_pose_rng.randf_range(MIN_REST_YAW_DEG, MAX_REST_YAW_DEG))
+	return shape.resting(value, away, yaw if _pose_rng.randi_range(0, 1) == 0 else -yaw)
+
+
+## True if the dice show `expected` on top and lie flat enough to be read without doubt.
+static func verify(tray: DiceTray, expected: int) -> bool:
+	var values := tray.values_on_top()
+	for i: int in tray.dice.size():
+		if tray.dice[i].get_alignment(values[i], Vector3.UP) < MIN_VERIFIED_ALIGNMENT:
+			return false
+	return DiceKind.total(tray.kind, values) == expected

@@ -32,7 +32,10 @@ const TRIANGLE_SWATCHES: Array[Color] = [
 	Color("6faf5f"),
 	Color("e07b39"),
 ]
-const SWATCH_HEIGHT := 96.0
+const SWATCH_HEIGHT := 104.0
+const CHECK_ICON := preload("res://assets/icons/check.svg")
+const SOUND_ON_ICON := preload("res://assets/icons/sound_on.svg")
+const SOUND_OFF_ICON := preload("res://assets/icons/sound_off.svg")
 
 @onready var _background_row: HBoxContainer = %BackgroundRow
 @onready var _dots_row: HBoxContainer = %DotsRow
@@ -75,6 +78,15 @@ func _build_swatches(row: HBoxContainer, palette: Array[Color], apply: Callable)
 		swatch.custom_minimum_size = Vector2(0.0, SWATCH_HEIGHT)
 		swatch.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		swatch.set_meta("color", color)
+		# The chosen color carries a check mark; on the others it is invisible.
+		swatch.icon = CHECK_ICON
+		swatch.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		swatch.add_theme_constant_override("icon_max_width", 56)
+		var mark := UiStyle.text_on(color)
+		for item: String in ["icon_normal_color", "icon_hover_color"]:
+			swatch.add_theme_color_override(item, Color.TRANSPARENT)
+		for item: String in ["icon_pressed_color", "icon_hover_pressed_color"]:
+			swatch.add_theme_color_override(item, mark)
 		var plain := _swatch_style(color, false)
 		var selected := _swatch_style(color, true)
 		swatch.add_theme_stylebox_override("normal", plain)
@@ -89,8 +101,9 @@ func _build_swatches(row: HBoxContainer, palette: Array[Color], apply: Callable)
 func _swatch_style(color: Color, selected: bool) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
-	style.set_corner_radius_all(20)
-	style.set_border_width_all(6 if selected else 2)
+	style.set_corner_radius_all(28)
+	style.corner_detail = 12
+	style.set_border_width_all(6 if selected else 3)
 	style.border_color = Color.WHITE if selected else Color(1.0, 1.0, 1.0, 0.25)
 	return style
 
@@ -101,6 +114,9 @@ func _sync_from_settings() -> void:
 	_sync_row(_dots_row, Settings.dot_color)
 	_sync_row(_triangles_row, Settings.triangle_color)
 	_sound_toggle.set_pressed_no_signal(not Settings.sfx_muted)
+	_sound_toggle.icon = SOUND_OFF_ICON if Settings.sfx_muted else SOUND_ON_ICON
+	for toggle: CheckButton in [_sound_toggle, _gestures_toggle]:
+		toggle.add_theme_color_override("button_checked_color", UiStyle.accent())
 	_gestures_toggle.set_pressed_no_signal(Settings.motion_gestures)
 
 

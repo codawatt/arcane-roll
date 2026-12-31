@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dery74hcafvy0" path="res://scenes/main/main.gd" id="1_hyk8p"]
 [ext_resource type="Environment" uid="uid://c2c5tyskqvvbi" path="res://scenes/main/main_environment.tres" id="2_iuonh"]
-[ext_resource type="PackedScene" uid="uid://bnj2t2pygcpdi" path="res://scenes/die/d6.tscn" id="3_k2fmo"]
+[ext_resource type="Script" path="res://scenes/die/dice_tray.gd" id="3_tray"]
 [ext_resource type="PackedScene" uid="uid://dhuqwwobk5ti2" path="res://scenes/background/background.tscn" id="3_l3cfh"]
 
 [node name="Main" type="Node" unique_id=990455748]
@@ -27,15 +27,18 @@ keep_aspect = 0
 fov = 30.0
 
 [node name="KeyLight" type="DirectionalLight3D" parent="World" unique_id=1656893719]
-transform = Transform3D(0.99254614, -0.014852138, 0.12096095, 0, 0.99254614, 0.12186935, -0.12186935, -0.12096095, 0.98514783, 0, 0, 0)
-light_energy = 0.514
+transform = Transform3D(0.9912279, 0.09304126, -0.09386465, -0, 0.710215, 0.7039849, 0.1321637, -0.6978095, 0.7039849, 0, 0, 0)
+light_color = Color(1, 0.955, 0.9, 1)
+light_energy = 1.35
 
-[node name="FaceReader" type="Marker3D" parent="World" unique_id=42311189]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2)
+[node name="BackLight" type="DirectionalLight3D" parent="World"]
+transform = Transform3D(-0.342, 0.3214, -0.883, 0, 0.9397, 0.342, 0.9397, 0.117, -0.3214, 0, 0, 0)
+light_color = Color(0.58, 0.45, 1, 1)
+light_energy = 0.55
 
-[node name="DieAnchor" type="Marker3D" parent="World" unique_id=564505385]
-
-[node name="D6" parent="World/DieAnchor" unique_id=1854806385 instance=ExtResource("3_k2fmo")]
+[node name="DiceTray" type="Node3D" parent="World" unique_id=564505385 node_paths=PackedStringArray("camera")]
+script = ExtResource("3_tray")
+camera = NodePath("../CameraRig/Camera3D")
 
 [node name="UILayer" type="CanvasLayer" parent="." unique_id=280255411]
 

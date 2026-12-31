@@ -1,29 +1,42 @@
 extends Node3D
-## Chunk 5 test: proves displayed results are uniform and always match the generated result.
-## On start: ROLLS full-pipeline rolls (result -> rest pose -> detection -> verification)
-## plus a chi-square uniformity check on the displayed faces.
-## Then: tap / click / Space performs a single roll (instant snap; animation comes in Chunk 7).
+## Proves for every kind of dice that the shown results are uniform and always match the
+## generated result. On start: ROLLS full rolls per kind (result -> lying poses -> reading ->
+## verification) plus a chi-square check on the results that were read.
+## Without a screen the test then ends, with exit code 1 if a check failed.
+## Name kinds after "--" to test only these: -- D20 D100
+## Otherwise: tap / click / Space performs a single roll (instant snap, no animation).
 
-const ROLLS := 600_000
-## Chi-square critical value for 5 degrees of freedom at significance 0.001:
-## a perfectly fair die exceeds this by chance only once in 1000 runs.
-const CHI_SQUARE_CRITICAL := 20.515
+const ROLLS := 100_000
+## A perfectly fair die fails the chi-square check by chance once in this many runs per kind.
+const FALSE_ALARM_Z := 4.265  # 1 in 100,000: there are seven kinds and many runs.
 ## Set >= 0 to reproduce a specific run (the seed is printed every run); -1 = new seed.
 const FIXED_SEED := -1
 
 var _resolver: RollResolver
-var _batch_summary := ""
+var _summary := PackedStringArray()
 
-@onready var _die: Die = $D6
-@onready var _reader: Marker3D = $FaceReader
+@onready var _tray: DiceTray = $DiceTray
 @onready var _info_label: Label = $HUD/InfoLabel
 
 
 func _ready() -> void:
 	var seed_value := FIXED_SEED if FIXED_SEED >= 0 else randi()
 	_resolver = RollResolver.new(seed_value)
-	_run_batch(seed_value)
-	_info_label.text = _batch_summary + "\n\nTap / Space: roll"
+	var passed := true
+	var kinds := OS.get_cmdline_user_args()
+	for kind: String in DiceKind.ALL:
+		if kinds.is_empty() or kind in kinds:
+			passed = _run_batch(kind) and passed
+	var report := (
+		"%s, seed %d\n%s" % ["PASS" if passed else "FAIL", seed_value, "\n".join(_summary)]
+	)
+	if passed:
+		print("[FairnessTest] " + report)
+	else:
+		push_error("[FairnessTest] " + report)
+	if DisplayServer.get_name() == "headless":
+		get_tree().quit(0 if passed else 1)
+	_info_label.text = report + "\n\nTap / Space: roll"
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -32,73 +45,57 @@ func _unhandled_input(event: InputEvent) -> void:
 		_roll_once()
 
 
-func _read_direction() -> Vector3:
-	return _reader.global_position - _die.global_position
-
-
-func _run_batch(seed_value: int) -> void:
-	var direction := _read_direction()
-	var counts: Dictionary[int, int] = {}
-	for face: int in Die.FACE_NORMALS:
-		counts[face] = 0
-	var mismatches := 0
-	var not_flat := 0
-	var start_ms := Time.get_ticks_msec()
-
-	for _i in ROLLS:
-		var result := _resolver.roll_result()
-		_die.basis = _resolver.rest_basis_for(result, direction)
-		if not RollResolver.verify(_die, direction, result):
-			mismatches += 1
-		if not _is_resting_flat():
-			not_flat += 1
-		counts[_die.get_face_toward(direction)] += 1  # Tally what the player would see.
-
-	var expected := float(ROLLS) / counts.size()
+func _run_batch(kind: String) -> bool:
+	_tray.set_kind(kind)
+	var sides := DiceKind.sides(kind)
+	var counts := PackedInt32Array()
+	counts.resize(sides + 1)
+	var wrong := 0
+	for _i: int in ROLLS:
+		var result := _resolver.roll_result(kind)
+		_lay_down(result)
+		if not RollResolver.verify(_tray, result):
+			wrong += 1
+		var read := DiceKind.total(kind, _tray.values_on_top())
+		if read < 1 or read > sides:
+			wrong += 1
+		else:
+			counts[read] += 1  # Tally what the player would see.
+	var expected := float(ROLLS) / sides
 	var chi_square := 0.0
-	var lines := PackedStringArray()
-	for face: int in range(1, counts.size() + 1):
-		var observed := counts[face]
-		chi_square += pow(observed - expected, 2.0) / expected
-		lines.append("  %d: %6d  (%.2f%%)" % [face, observed, 100.0 * observed / ROLLS])
-
-	var passed := mismatches == 0 and not_flat == 0 and chi_square < CHI_SQUARE_CRITICAL
-	_batch_summary = (
-		"%s  %d rolls, seed %d, %d ms\n%s\nchi-square %.2f (limit %.3f)\nmismatches %d, not flat %d"
-		% [
-			"PASS" if passed else "FAIL",
-			ROLLS,
-			seed_value,
-			Time.get_ticks_msec() - start_ms,
-			"\n".join(lines),
-			chi_square,
-			CHI_SQUARE_CRITICAL,
-			mismatches,
-			not_flat
-		]
+	for value: int in range(1, sides + 1):
+		chi_square += pow(counts[value] - expected, 2.0) / expected
+	var limit := _chi_square_limit(sides - 1)
+	_summary.append(
+		(
+			"  %-4s %d rolls: chi-square %.1f (limit %.1f), wrong %d"
+			% [kind, ROLLS, chi_square, limit, wrong]
+		)
 	)
-	if passed:
-		print("[FairnessTest] " + _batch_summary)
-	else:
-		push_error("[FairnessTest] " + _batch_summary)
+	return wrong == 0 and chi_square < limit
 
 
-## Resting flat means some face points straight up.
-func _is_resting_flat() -> bool:
-	var top := _die.get_face_toward(Vector3.UP)
-	return _die.get_face_alignment(top, Vector3.UP) > 0.999
+func _lay_down(result: int) -> void:
+	var poses := _resolver.rest_poses(_tray, result)
+	for i: int in poses.size():
+		_tray.dice[i].basis = poses[i]
+
+
+## Wilson and Hilferty's approximation of the chi-square distribution.
+func _chi_square_limit(degrees: int) -> float:
+	var part := 2.0 / (9.0 * degrees)
+	return degrees * pow(1.0 - part + FALSE_ALARM_Z * sqrt(part), 3.0)
 
 
 func _roll_once() -> void:
-	var direction := _read_direction()
-	var result := _resolver.roll_result()
-	_die.basis = _resolver.rest_basis_for(result, direction)
+	var result := _resolver.roll_result(_tray.kind)
+	_lay_down(result)
 	_info_label.text = (
-		"%s\n\nRolled: %d\nDetected: %d\nVerified: %s\n\nTap / Space: roll"
+		"%s\n\nRolled: %d\nRead: %d\nVerified: %s\n\nTap / Space: roll"
 		% [
-			_batch_summary,
+			_tray.kind,
 			result,
-			_die.get_face_toward(direction),
-			RollResolver.verify(_die, direction, result)
+			DiceKind.total(_tray.kind, _tray.values_on_top()),
+			RollResolver.verify(_tray, result)
 		]
 	)

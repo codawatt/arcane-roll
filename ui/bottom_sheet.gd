@@ -5,6 +5,7 @@ extends Control
 ## Closes on a tap above the sheet; Android Back is routed here by the hosting screen.
 
 const SLIDE_TIME := 0.35  # Seconds for a full open or close.
+const OUTSIDE := 400.0  # The dimming also covers cutouts and system bars around the safe area.
 
 ## 0 = the sheet's height follows its content; otherwise a fraction of the screen height.
 @export_range(0.0, 1.0) var height_ratio := 0.0
@@ -25,6 +26,10 @@ func _ready() -> void:
 	_sheet.anchor_bottom = 1.0
 	_sheet.offset_left = 0.0
 	_sheet.offset_right = 0.0
+	_blocker.offset_left = -OUTSIDE
+	_blocker.offset_top = -OUTSIDE
+	_blocker.offset_right = OUTSIDE
+	_blocker.offset_bottom = OUTSIDE
 	_blocker.gui_input.connect(_on_blocker_input)
 	visible = false
 	_set_reveal(0.0)
@@ -76,6 +81,7 @@ func _animate_to(target: float) -> void:
 ## 0 = sheet fully below the screen, 1 = fully open.
 func _set_reveal(value: float) -> void:
 	_reveal = value
+	_blocker.modulate.a = value
 	var height := (
 		size.y * height_ratio if height_ratio > 0.0 else _sheet.get_combined_minimum_size().y
 	)

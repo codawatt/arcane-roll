@@ -1,23 +1,72 @@
 [gd_scene format=3 uid="uid://cen5tydlcjifg"]
 
 [ext_resource type="Script" uid="uid://8qxxr0d6cv48" path="res://scenes/roll/lock_overlay.gd" id="1_j2pao"]
+[ext_resource type="Script" path="res://ui/phone_gesture.gd" id="2_gesture"]
 
-[node name="LockOverlay" type="PanelContainer" unique_id=2102785378]
-offset_right = 40.0
-offset_bottom = 5.0
+[node name="LockOverlay" type="Control" unique_id=2102785378]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1_j2pao")
 
-[node name="Content" type="VBoxContainer" parent="." unique_id=107186784]
-layout_mode = 2
-theme_override_constants/separation = 24
-alignment = 1
+[node name="Scrim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -400.0
+offset_right = 400.0
+offset_bottom = 400.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.45)
 
-[node name="Icons" type="Control" parent="Content" unique_id=1178174027]
-custom_minimum_size = Vector2(0, 240)
-layout_mode = 2
+[node name="Badge" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -230.0
+offset_right = 230.0
+offset_bottom = 230.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
-[node name="HintLabel" type="Label" parent="Content" unique_id=1303695958]
+[node name="Hint" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = 300.0
+offset_right = 450.0
+offset_bottom = 760.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Gesture" type="Control" parent="Hint"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 340)
 layout_mode = 2
-theme_override_font_sizes/font_size = 56
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("2_gesture")
+
+[node name="HintLabel" type="Label" parent="Hint" unique_id=1303695958]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 58
 horizontal_alignment = 1
-vertical_alignment = 1
