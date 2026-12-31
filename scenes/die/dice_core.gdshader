@@ -37,6 +37,13 @@ float noise(vec3 p) {
 			mix(hash(cell + vec3(0, 1, 1)), hash(cell + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 
+// The number itself takes the colors of the rainbow while it passes.
+vec3 tinted(vec3 fire, float is_result) {
+	float off = from_band(dot(place, sweep_axis));
+	vec3 colors = spectrum(0.40 + off * 0.36) * 0.75 + 0.25;
+	return mix(fire, colors, rainbow * is_result * exp(-off * off * 0.7));
+}
+
 void fragment() {
 	float is_result = 1.0 - step(0.5, abs(value_index - float(result_index)));
 	float glow = chosen_glow(is_result);
@@ -44,7 +51,7 @@ void fragment() {
 		float depth = UV2.y;
 		float grain = noise(place * 46.0);
 		vec3 fire = mix(gold_deep * 0.8, gold, smoothstep(0.30, 1.0, depth));
-		ALBEDO = mix(wall_stone, cooled(fire, is_result) * glow, smoothstep(0.10, 0.70, depth + 0.26 * (grain - 0.5)));
+		ALBEDO = mix(wall_stone, tinted(cooled(fire, is_result), is_result) * glow, smoothstep(0.10, 0.70, depth + 0.26 * (grain - 0.5)));
 	} else {
 		// Two layers of slow currents, the second one deeper: the gold gets depth.
 		vec3 inward = -normalize(toward_eye);
@@ -54,6 +61,6 @@ void fragment() {
 		float heat = clamp(0.25 + 0.75 * (0.55 * upper + 0.65 * lower), 0.0, 1.0);
 		vec3 fire = mix(gold_deep, gold, smoothstep(0.30, 0.62, heat));
 		fire = mix(fire, gold_hot, smoothstep(0.60, 0.88, heat));
-		ALBEDO = cooled(fire, is_result) * glow * 1.08;
+		ALBEDO = tinted(cooled(fire, is_result), is_result) * glow * 1.08;
 	}
 }

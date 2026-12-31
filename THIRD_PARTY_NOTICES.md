@@ -6,9 +6,10 @@ These third-party parts keep their own terms:
 
 | Asset | Author / source | Terms |
 |---|---|---|
-| Casino Audio, Interface Sounds (sound effects) | Kenney, https://kenney.nl | CC0 1.0 Universal |
+| Casino Audio, Interface Sounds, Impact Sounds (sound effects; `thud.ogg` is mixed from four of them) | Kenney, https://kenney.nl | CC0 1.0 Universal |
 | Dungeon Crawler CB (font) | sadboy, https://www.dafont.com/dungeon-crawler-cb.font | SIL Open Font License 1.1, text in `assets/fonts/OFL.txt` and in the app under Credits |
 | Godot Engine | Godot Engine contributors, https://godotengine.org | MIT; bundled third-party notices are shown in the app under Credits |
+| Android parts: AndroidX, Kotlin, kotlinx.coroutines, annotations, LLVM libc++, bionic start-up code | See `assets/licenses/android.txt` | Apache-2.0, BSD, and others named there. Shown in the app under Credits |
 
 ## Still open
 

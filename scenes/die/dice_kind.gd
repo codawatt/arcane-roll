@@ -41,6 +41,15 @@ static func total(kind: String, values: PackedInt32Array) -> int:
 	return 100 if sum == 0 else sum
 
 
+## The best result a kind can have: 20 on a D20, 100 on a D100.
+static func is_highest(kind: String, result: int) -> bool:
+	return result == sides(kind)
+
+
+static func is_lowest(result: int) -> bool:
+	return result == 1
+
+
 static func load_shapes(kind: String) -> Array[DieShape]:
 	var shapes: Array[DieShape] = []
 	for path: String in shape_paths(kind):

@@ -29,6 +29,13 @@ All three use the Godot 4.8 editor of GameFactory. Another one: `GODOT=/path/to/
 3. The app reads the numbers back from how the dice lie and compares them with step 1.
 4. The dice turn until the result looks straight into the camera, upright. The figure appears, light runs over the face, its runes stay lit and all other numbers fade.
 
+Two results get a show of their own, for every kind of dice:
+
+- **The highest** (20 on a D20, 100 on a D100): the die jumps toward the player, a rainbow crosses the face twice, and sparkles fly out from behind it as a galaxy, a star or a flower.
+- **The lowest** (always 1): the die drops with a deep thud, stumbles, hangs its head and pulls itself together.
+
+Both only move the visible model (`die_model.gd`). The die itself, from which the number is read, stands still.
+
 Three dice have rules of their own:
 
 - **D4:** it has no face on top. The number at the upper corner counts, and it stands upright on all three sides. So the corner leans toward the player and only its runes stay lit, not the whole face.
@@ -44,7 +51,7 @@ How each die shows its result is in its table (`.tres`, next to the model): `sho
 | `scenes/main` | Root: camera, light, background, changing screens, Android Back |
 | `scenes/menu` | Menu, Customize, Credits |
 | `scenes/roll` | Roll screen, lock, deciding the result, phone sensors |
-| `scenes/die` | `die` (one die and its movements), `dice_tray` (the dice in play), `dice_kind` (which kinds there are), shaders |
+| `scenes/die` | `die` (one die and its movements), `dice_tray` (the dice in play), `dice_kind` (which kinds there are), `sparkles`, shaders |
 | `assets/dice_plain` | The plain dice: models, textures and number tables. Written by a program, not by hand |
 | `assets/app_icon` | The app icon in the sizes Android and Google Play want |
 | `ui` | Theme, accent color, buttons, the animated phone (`phone_gesture.gd`) |

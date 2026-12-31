@@ -23,7 +23,7 @@ run() {
 }
 # Always: files may have changed since the project was last opened. Quick if none did.
 timeout 110 "$godot" --headless --path "$work/project" --import >/dev/null 2>&1
-names="faces fairness1 fairness2 menu rolls1 rolls2 rolls3 moments1 moments2"
+names="faces fairness1 fairness2 menu rolls1 rolls2 rolls3 moments1 moments2 moments3"
 run faces face_detection_test &
 run fairness1 fairness_test D4 D6 D8 D10 &
 run fairness2 fairness_test D12 D20 D100 &
@@ -31,8 +31,9 @@ run menu flow_test menu &
 run rolls1 flow_test rolls D4 D6 &
 run rolls2 flow_test rolls D8 D10 D12 &
 run rolls3 flow_test rolls D20 D100 &
-run moments1 flow_test moments D4 D100 &
+run moments1 flow_test moments D4 D6 &
 run moments2 flow_test moments D20 &
+run moments3 flow_test moments D100 &
 wait
 
 failed=0

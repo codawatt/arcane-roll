@@ -6,6 +6,7 @@ extends Screen
 ## from that result, so animation can never change the outcome.
 ## The dice land with the result on top, like real dice. While REVEALING they then turn it
 ## straight to the player and its face shines, so there is no doubt which one counts.
+## The highest result of the dice is celebrated, after the lowest one they stumble.
 
 signal exit_requested
 signal state_changed(new_state: State)
@@ -65,6 +66,7 @@ func _ready() -> void:
 	_tray.impact.connect(_on_impact)
 	_tray.tumble_finished.connect(Sfx.stop_rattle)
 	_tray.turn_arrived.connect(_on_turn_arrived)
+	_tray.thudded.connect(_on_thudded)
 	Settings.changed.connect(_apply_settings)
 	_apply_settings()
 
@@ -82,6 +84,8 @@ func _exit_tree() -> void:
 			_tray.tumble_finished.disconnect(Sfx.stop_rattle)
 		if _tray.turn_arrived.is_connected(_on_turn_arrived):
 			_tray.turn_arrived.disconnect(_on_turn_arrived)
+		if _tray.thudded.is_connected(_on_thudded):
+			_tray.thudded.disconnect(_on_thudded)
 		_tray.finish_roll_now()
 		if _state == State.REVEALING or _state == State.RESULT:
 			_tray.return_to_rest()  # The menu's preview spins dice that lie flat.
@@ -289,14 +293,24 @@ func _on_transition(from: State, to: State) -> void:
 		Sfx.play(Sfx.Sound.UNLOCK)
 		_tray.pulse()
 	elif to == State.RESULT:
-		Sfx.play(Sfx.Sound.REVEAL)
 		_present_result()
 
 
 ## The number pops in with a small overshoot, in the accent color. The dice pop once and
-## light runs over the face with the result.
+## light runs over the face with the result. The highest and the lowest result get their own
+## show; the lowest has no chime, its sound is the thud.
 func _present_result() -> void:
-	_result_label.text = str(DiceKind.total(_tray.kind, _shown_values))
+	var result := DiceKind.total(_tray.kind, _shown_values)
+	if DiceKind.is_lowest(result):
+		_tray.stumble(_shown_values)
+	else:
+		Sfx.play(Sfx.Sound.REVEAL)
+		if DiceKind.is_highest(_tray.kind, result):
+			_tray.celebrate(_shown_values)
+		else:
+			_tray.pulse(0.08)
+			_tray.shine(_shown_values)
+	_result_label.text = str(result)
 	_result_label.add_theme_color_override("font_color", UiStyle.accent())
 	_result_label.pivot_offset = _result_label.size / 2.0
 	_result_label.scale = Vector2.ONE * 0.3
@@ -309,8 +323,10 @@ func _present_result() -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	tween.tween_property(_result_label, "modulate:a", 1.0, 0.15)
-	_tray.pulse(0.08)
-	_tray.shine(_shown_values)
+
+
+func _on_thudded() -> void:
+	Sfx.play(Sfx.Sound.THUD)
 
 
 func _on_impact(strength: float) -> void:

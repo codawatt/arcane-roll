@@ -4,7 +4,7 @@ extends Node
 ## (opt out with the "no_click_sound" metadata). Dice sounds are driven by the roll
 ## screen and synced to the die's simulated bounces.
 
-enum Sound { CLICK, UNLOCK, IMPACT, REVEAL }
+enum Sound { CLICK, UNLOCK, IMPACT, REVEAL, THUD }
 
 const BUS := &"SFX"
 const RATTLE_FADE_TIME := 0.25  # Seconds.
@@ -14,6 +14,7 @@ const CLICK_STREAM := preload("res://assets/audio/sfx/click.ogg")
 const UNLOCK_STREAM := preload("res://assets/audio/sfx/unlock.ogg")
 const IMPACT_STREAM := preload("res://assets/audio/sfx/impact.ogg")
 const REVEAL_STREAM := preload("res://assets/audio/sfx/reveal.ogg")
+const THUD_STREAM := preload("res://assets/audio/sfx/thud.ogg")
 const RATTLE_STREAM := preload("res://assets/audio/sfx/rattle.ogg")
 
 var _players: Array[AudioStreamPlayer] = []  # Indexed by Sound.
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_players[Sound.UNLOCK] = _make_player(UNLOCK_STREAM, 1.0, 1)
 	_players[Sound.IMPACT] = _make_player(IMPACT_STREAM, 1.1, 4)
 	_players[Sound.REVEAL] = _make_player(REVEAL_STREAM, 1.0, 1)
+	_players[Sound.THUD] = _make_player(THUD_STREAM, 1.0, 1)
 	_rattle = _make_player(RATTLE_STREAM, 1.0, 1)
 	Settings.changed.connect(_apply_mute)
 	_apply_mute()

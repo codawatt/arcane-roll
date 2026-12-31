@@ -311,8 +311,22 @@ static func _spring(time: float) -> float:
 
 ## Lets the face shine that shows `value` to a viewer (see get_value_shown_to).
 func shine(value: int, view: Basis) -> void:
+	model.shine(_view_of_value(value, view))
+
+
+## The best result: the die jumps toward the player. Only its looks move, the die does not.
+func celebrate(value: int, view: Basis, stage: Basis, vigor: float) -> void:
+	model.celebrate(_view_of_value(value, view), stage, vigor)
+
+
+## The worst result: it stumbles, with a vigor below 0 to the other side first.
+func stumble(value: int, view: Basis, stage: Basis, vigor: float) -> void:
+	model.stumble(_view_of_value(value, view), stage, vigor)
+
+
+func _view_of_value(value: int, view: Basis) -> int:
 	var shown := _view_shown_to(view)
-	model.shine(shown if shape.view_values[shown] == value else shape.views_of(value)[0])
+	return shown if shape.view_values[shown] == value else shape.views_of(value)[0]
 
 
 func _process(delta: float) -> void:

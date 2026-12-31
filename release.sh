@@ -49,20 +49,26 @@ else
 fi
 version="$(sed -n 's/^config\/version="\(.*\)"/\1/p' "$project/project.godot")"
 
-# Export templates: the installed ones, or those in the archive of GameFactory.
+# Export templates: our own without Jolt Physics, then the installed ones, then those in the
+# archive of GameFactory. TEMPLATE=/path/to/android_release.apk takes another one.
 release="$("$godot" --version | cut -d. -f1-3)"
 case "$release" in *.stable) ;; *) release="$("$godot" --version | cut -d. -f1-4)" ;; esac
-templates="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$release"
-if [ ! -f "$templates/android_release.apk" ]; then
-	archive="$project/../../toolchain/archives/Godot_v${release/.stable/-stable}_export_templates.tpz"
-	[ -f "$archive" ] || stop "no Android export templates for Godot $release"
-	unzip -q -j "$archive" templates/android_release.apk templates/android_debug.apk -d "$work/templates"
-	templates="$work/templates"
+factory="$project/../../toolchain"
+template="${TEMPLATE:-$factory/godot-templates/$release.gamefactory.android.1/android_release.apk}"
+if [ ! -f "$template" ]; then
+	[ -z "${TEMPLATE:-}" ] || stop "no template at $template"
+	template="${XDG_DATA_HOME:-$HOME/.local/share}/godot/export_templates/$release/android_release.apk"
+fi
+if [ ! -f "$template" ]; then
+	archive="$factory/archives/Godot_v${release/.stable/-stable}_export_templates.tpz"
+	[ -f "$archive" ] || stop "no Android export template for Godot $release"
+	unzip -q -j "$archive" templates/android_release.apk -d "$work/templates"
+	template="$work/templates/android_release.apk"
 fi
 preset="$work/project/export_presets.cfg"
 sed -i -e 's/^package\/signed=.*/package\/signed=false/' \
-	-e "s#^custom_template/release=.*#custom_template/release=\"$templates/android_release.apk\"#" \
-	-e "s#^custom_template/debug=.*#custom_template/debug=\"$templates/android_debug.apk\"#" "$preset"
+	-e "s#^custom_template/release=.*#custom_template/release=\"$template\"#" \
+	-e "s#^custom_template/debug=.*#custom_template/debug=\"$template\"#" "$preset"
 grep -q '^package/signed=false' "$preset" || stop "export_presets.cfg has no package/signed"
 # Godot insists on some debug key, even though nothing is signed with it.
 keytool -genkeypair -keystore "$work/debug.keystore" -storepass android -alias androiddebugkey \
@@ -99,6 +105,14 @@ elif [ -z "$plain" ]; then
 	echo "Dice inside: all carved."
 else
 	echo "NOTE: these dice are only the plain ones, because assets/dice lacks them: $plain"
+fi
+
+# Jolt Physics holds two functions of unclear origin, and this app needs no physics.
+unzip -q -o "$work/unsigned.apk" 'lib/*' -d "$work/libraries"
+if grep -rq JoltPhysicsServer3D "$work/libraries"; then
+	echo "NOTE: the engine contains Jolt Physics. Fine for your own phone, not cleared for publishing."
+else
+	echo "Engine: our own, without Jolt Physics."
 fi
 
 echo "Signing with $key"

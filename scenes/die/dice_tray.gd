@@ -9,6 +9,8 @@ signal impact(strength: float)
 signal tumble_finished
 signal turn_arrived
 signal kind_changed
+## The dice of a worst result hit the ground.
+signal thudded
 
 const DIE_SCENE := preload("res://scenes/die/die.tscn")
 ## Two dice are smaller and stand this far apart (center to center, along the camera's right).
@@ -16,7 +18,13 @@ const PAIR_SCALE := 0.84
 const PAIR_DISTANCE := 1.36
 ## They come less far toward the player with their result: they already fill the width.
 const PAIR_SHOW_MOVE := 0.3
+const PAIR_VIGOR := 0.42
+## Closest a jumping die comes to the camera, per unit of its radius: it then fills nine
+## tenths of the width of a phone.
+const CLOSEST := 4.15
 const SWAP_TIME := 0.16
+## The sparkles of a best result start this far behind the dice.
+const SPARKLES_BEHIND := 0.95
 
 ## The camera that looks at the dice. Decides what "side by side" and "upright" mean.
 @export var camera: Camera3D
@@ -29,6 +37,7 @@ var _finished_tumbles := 0
 var _arrived_turns := 0
 var _wanted_kind := ""
 var _swap_tween: Tween
+var _sparkles := Sparkles.new()
 
 
 func _process(_delta: float) -> void:
@@ -43,6 +52,7 @@ func _process(_delta: float) -> void:
 
 func _ready() -> void:
 	set_process(false)
+	add_child(_sparkles)
 
 
 ## Puts the dice of `new_kind` on the tray at once.
@@ -67,6 +77,8 @@ func set_kind(new_kind: String) -> void:
 		die.tumble_finished.connect(_on_die_tumble_finished)
 		die.turn_arrived.connect(_on_die_turn_arrived)
 		add_child(die)
+		if i == 0:
+			die.model.thudded.connect(thudded.emit)  # Two dice fall together: one sound.
 		die.global_basis = shapes[i].resting(highest(shapes[i]), away(), deg_to_rad(-32.0))
 		dice.append(die)
 	_set_size(1.0)
@@ -140,7 +152,7 @@ func roll_to(targets: Array[Basis], intensity: float, spin_axis: Vector3 = Vecto
 	_finished_rolls = 0
 	_finished_tumbles = 0
 	for i: int in dice.size():
-		dice[i].model.stop_shining()
+		dice[i].model.calm()
 		dice[i].roll_to(targets[i], intensity, spin_axis)
 
 
@@ -169,11 +181,9 @@ func reveal(values: PackedInt32Array, delay: float) -> void:
 ## the two dice of a D100 lie beside the middle and turn a little toward each other.
 func view_of(i: int) -> Basis:
 	var place := dice[i].resting_place() + _show_offset(i)
-	var toward := (camera.global_position - place).normalized()
-	var right := camera.global_basis.y.cross(toward).normalized()
 	var turn := dice[i].shape.show_turn
 	return (
-		Basis(right, toward.cross(right), toward)
+		_stage_at(place)
 		* Basis(Vector3.UP, deg_to_rad(turn.y))
 		* Basis(Vector3.RIGHT, deg_to_rad(turn.x))
 	)
@@ -190,14 +200,48 @@ func finish_turn_now() -> void:
 
 
 func return_to_rest() -> void:
+	_sparkles.fade()
 	for die: Die in dice:
-		die.model.stop_shining()
+		die.model.calm()
 		die.return_to_rest()
 
 
 func shine(values: PackedInt32Array) -> void:
 	for i: int in dice.size():
 		dice[i].shine(values[i], view_of(i))
+
+
+## The best result: every die jumps at the player, sparkles fly out from behind them.
+func celebrate(values: PackedInt32Array) -> void:
+	var middle := Vector3.ZERO
+	for i: int in dice.size():
+		middle += (dice[i].resting_place() + _show_offset(i)) / dice.size()
+	var stage := _stage_at(middle)
+	var room := camera.global_position.distance_to(middle) - CLOSEST * dice[0].shape.radius
+	var vigor := minf(_vigor(), room / DieModel.JUMP.z)
+	for i: int in dice.size():
+		dice[i].celebrate(values[i], view_of(i), stage, vigor)
+	_sparkles.burst(Transform3D(stage, middle - stage.z * SPARKLES_BEHIND))
+
+
+## The worst result: every die falls and stumbles.
+func stumble(values: PackedInt32Array) -> void:
+	var side := 1.0 if randi() % 2 == 0 else -1.0
+	for i: int in dice.size():
+		dice[i].stumble(values[i], view_of(i), _stage_at(global_position), _vigor() * side)
+
+
+## Two dice stand close together. They move side by side, in the same direction and less far,
+## so that they neither touch nor leave the screen.
+func _vigor() -> float:
+	return PAIR_VIGOR if dice.size() > 1 else 1.0
+
+
+## The player's right, their up, and the way from `place` to their eye.
+func _stage_at(place: Vector3) -> Basis:
+	var toward := (camera.global_position - place).normalized()
+	var right := camera.global_basis.y.cross(toward).normalized()
+	return Basis(right, toward.cross(right), toward)
 
 
 func pulse(amount: float = 0.12) -> void:

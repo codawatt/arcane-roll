@@ -9,7 +9,10 @@ const CREDITS := [
 	["Design & development", "Roșca Dragoș-Florin\ngithub.com/codawatt/arcane-roll"],
 	[
 		"Sound effects",
-		"Casino Audio and Interface Sounds by Kenney\nkenney.nl - CC0 1.0 Universal (public domain)"
+		(
+			"Casino Audio, Interface Sounds, Impact Sounds\n"
+			+ "by Kenney, kenney.nl - CC0 1.0 Universal (public domain)"
+		)
 	],
 	[
 		"Font",
@@ -17,6 +20,9 @@ const CREDITS := [
 	],
 	["Engine", "Made with Godot Engine\ngodotengine.org"],
 ]
+
+## Parts of the Android version that Godot does not name itself.
+const ANDROID_NOTICES := "res://assets/licenses/android.txt"
 
 var _license_text: RichTextLabel
 var _licenses_button: Button
@@ -120,6 +126,7 @@ func _third_party_text() -> String:
 				lines.append("  Copyright " + holder)
 			lines.append("  License: " + part["license"])
 		lines.append("")
+	lines.append(FileAccess.get_file_as_string(ANDROID_NOTICES))
 	var licenses := Engine.get_license_info()
 	for license_name: String in licenses:
 		lines.append("--- %s ---" % license_name)

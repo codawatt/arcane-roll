@@ -8,6 +8,7 @@ extends Node
 ## a fixed clock as fast as the computer can, with the same steps every time.
 
 const ROLLS := 14  # Per kind of dice.
+const EXTREMES_TIME := 3.0  # Seconds until both the celebration and the stumble are over.
 const TIMEOUT := 20.0  # Seconds of app time that any single step may take.
 
 var _main: Node
@@ -19,11 +20,15 @@ var _checks := 0
 
 func _ready() -> void:
 	OS.low_processor_usage_mode = false  # No waiting between frames.
+	# Without a window the screen would be a square, on which nothing ever leaves the sides.
+	get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	var parts := OS.get_cmdline_user_args()
 	_main = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	add_child(_main)
 	_tray = _main.get_node("World/DiceTray")
 	_camera = _main.get_node("World/CameraRig/Camera3D")
+	var screen := get_viewport().get_visible_rect().size
+	_check(screen == Vector2(1080.0, 1920.0), "the test looks at a phone, not at %s" % screen)
 	var kinds := DiceKind.ALL.filter(func(kind: String) -> bool: return kind in parts)
 	if kinds.is_empty():
 		kinds = DiceKind.ALL
@@ -38,6 +43,7 @@ func _ready() -> void:
 			await _start(kind)
 			await _test_quick_reroll()
 			await _test_pause()
+			await _test_extremes()
 			await _test_leaving()
 	print(
 		(
@@ -213,6 +219,86 @@ func _test_pause() -> void:
 	_roll().on_app_paused()
 	_check(_roll()._state == RollController.State.RESULT, "a pause while turning shows the result")
 	_check_shown(_roll()._result)
+
+
+## The highest result is celebrated, the lowest one stumbles, their neighbors do neither.
+## Whatever the visible dice do, the number stays the same and they end where they belong.
+func _test_extremes() -> void:
+	var sides := DiceKind.sides(_tray.kind)
+	var thuds := [0]
+	var count := func() -> void: thuds[0] += 1
+	_tray.thudded.connect(count)
+	for result: int in [sides, 1, sides - 1, 2]:
+		var special := result == sides or result == 1
+		await _show_result(result)
+		await _seconds(0.3)
+		var acting := _tray.dice.filter(func(die: Die) -> bool: return die.model.is_acting())
+		_check(acting.size() == (_tray.dice.size() if special else 0), "%d acts or not" % result)
+		_check(_tray._sparkles.is_bursting() == (result == sides), "sparkles only for the highest")
+		_check(thuds[0] == (1 if result == 1 else 0), "one thud, only for the lowest")
+		for i in 20:
+			_check_apart_and_visible()
+			await _seconds(0.1)
+		await _seconds(EXTREMES_TIME - 2.3)
+		_check(_roll()._result_label.text == str(result), "the number stays %d" % result)
+		_check_shown(result)
+		_check_models_in_place()
+		_check(not _tray._sparkles.visible, "the sparkles are gone")
+		thuds[0] = 0
+	# Rolling again in the middle of it ends it at once.
+	for result: int in [sides, 1]:
+		for moment: float in [0.05, 0.3, 0.9]:
+			await _show_result(result)
+			await _seconds(moment)
+			_roll()._on_roll_again_pressed()
+			await _seconds(0.4)
+			_check_models_in_place()
+			_check(not _tray._sparkles.visible, "no sparkles after rolling again")
+			thuds[0] = 0
+			await _seconds(0.5)
+			_check(thuds[0] == 0, "no late thud")
+	_tray.thudded.disconnect(count)
+
+
+## Plays a roll that ends with `result`.
+func _show_result(result: int) -> void:
+	if _roll()._state == RollController.State.RESULT:
+		_roll()._on_roll_again_pressed()
+	for candidate: int in 100_000:
+		if RollResolver.new(candidate).roll_result(_tray.kind) == result:
+			_roll()._resolver = RollResolver.new(candidate)
+			break
+	_roll()._on_roll_pressed()
+	await _until(RollController.State.RESULT)
+	_check(_roll()._result == result, "the roll gives %d" % result)
+
+
+func _check_models_in_place() -> void:
+	for die: Die in _tray.dice:
+		_check(die.model.position.is_zero_approx(), "the visible die is back in its place")
+		var straight := Basis.from_scale(Vector3.ONE * die.model.size)
+		_check(die.model.basis.is_equal_approx(straight), "it stands straight again")
+
+
+## Also while they jump and stumble the dice stay on the screen and never touch.
+func _check_apart_and_visible() -> void:
+	var screen := get_viewport().get_visible_rect()
+	for die: Die in _tray.dice:
+		var middle := _camera.unproject_position(die.model.global_position)
+		var edge := (
+			die.model.global_position
+			+ _camera.global_basis.x * die.shape.radius * die.model.global_basis.get_scale().x
+		)
+		var half := _camera.unproject_position(edge).x - middle.x
+		_check(middle.x - half > 0.0 and middle.x + half < screen.size.x, "it stays on the screen")
+	if _tray.dice.size() == 2:
+		var gap := _tray.dice[0].model.global_position.distance_to(
+			_tray.dice[1].model.global_position
+		)
+		_check(
+			gap > 2.0 * _tray.dice[0].shape.radius * _tray.dice[0].model.size,
+			"the acting dice never touch"
+		)
 
 
 ## Back at each moment: the menu must get dice that lie flat and spin.
