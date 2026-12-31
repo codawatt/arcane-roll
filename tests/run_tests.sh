@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the automatic tests at the same time, without a window. Exit code 1 if one fails.
 # They run on a private copy with their own user data: your settings are not touched.
-#   tests/run_tests.sh            uses the Godot 4.8 editor of GameFactory
+#   tests/run_tests.sh            uses the Godot 4.8 editor of its author
 #   GODOT=/path tests/run_tests.sh
 set -u
 project="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
