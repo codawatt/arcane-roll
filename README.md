@@ -7,11 +7,16 @@
   Tap, or shake your phone. Free, no ads, no account, no internet, not a single permission.
 </p>
 
+<p align="center">
+  <b><a href="https://github.com/codawatt/arcane-roll/releases/latest">Download for Android</a></b><br>
+  Plain edition, Android 7 or newer
+</p>
+
 | Choose and roll | The best roll | The worst roll |
 | :---: | :---: | :---: |
 | <img src="docs/media/roll.webp" width="270" alt="Choosing two dice for a D100, unlocking, rolling an 87"> | <img src="docs/media/highest.webp" width="270" alt="A 20 on the D20: the die jumps forward in rainbow light, sparkles form a galaxy"> | <img src="docs/media/lowest.webp" width="270" alt="A 1 on the D6: the die drops, stumbles and hangs its head"> |
 
-**The pictures show the full version with its carved stone dice, which is not out yet. This repository has plain dice instead:** same rules, same numbers, same animations.
+**The pictures show the full version with its carved stone dice, which is not out yet. The download and this repository have plain dice instead:** same rules, same numbers, same animations.
 
 ## What is in it
 
